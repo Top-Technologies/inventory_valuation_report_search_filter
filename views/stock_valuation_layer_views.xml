@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Inherit the Inventory Valuation search view to add location filters -->
+    <record id="view_inventory_valuation_search_location" model="ir.ui.view">
+        <field name="name">inventory.valuation.search.location</field>
+        <field name="model">stock.valuation.layer</field>
+        <field name="inherit_id" ref="stock_account.view_inventory_valuation_search"/>
+        <field name="arch" type="xml">
+
+            <!-- Add Location (combined), Source Location, Destination Location search fields -->
+            <field name="product_tmpl_id" position="after">
+                <field name="location_search_id" string="Location"
+                       filter_domain="['|', ('location_id', 'ilike', self), ('location_dest_id', 'ilike', self)]"/>
+                <field name="location_id" string="Source Location"/>
+                <field name="location_dest_id" string="Destination Location"/>
+            </field>
+
+            <!-- Add Group By Source Location option -->
+            <filter name="group_by_company_id" position="before">
+                <filter string="Source Location" name="group_by_location_id"
+                        context="{'group_by': 'location_id'}"/>
+                <filter string="Destination Location" name="group_by_location_dest_id"
+                        context="{'group_by': 'location_dest_id'}"/>
+            </filter>
+
+        </field>
+    </record>
+
+    <!-- Add location columns to the list view (optional, hidden by default) -->
+    <record id="stock_valuation_layer_tree_location" model="ir.ui.view">
+        <field name="name">stock.valuation.layer.list.location</field>
+        <field name="model">stock.valuation.layer</field>
+        <field name="inherit_id" ref="stock_account.stock_valuation_layer_tree"/>
+        <field name="arch" type="xml">
+            <field name="lot_id" position="after">
+                <field name="location_id" string="Source Location" optional="hide"/>
+                <field name="location_dest_id" string="Destination Location" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>
